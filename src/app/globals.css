@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+/*
+ * SECOND PRESSING — design tokens
+ * An after-hours fanzine printed on black stock: warm off-white riso ink,
+ * one fluorescent pink reserved exclusively for discovery signals.
+ */
+
+@theme {
+  --color-ground: #131017;
+  --color-panel: #1b1622;
+  --color-raised: #241d2e;
+  --color-line: #352b44;
+  --color-ink: #f4efe6;
+  --color-mute: #ab9fbd;
+  --color-faint: #6f6382;
+  --color-fluoro: #ff48b0;
+  --color-fluoro-deep: #d63387;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-data: var(--font-chivo-mono), ui-monospace, monospace;
+}
+
+/* ---- Browser surfaces carry the world too ---------------------------- */
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-ground);
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-color: var(--color-raised) var(--color-ground);
+  /* Mobile: never let content widen the layout viewport — a widened
+     layout viewport breaks position:fixed (pinned CTA) and reads as
+     "not responsive". Overflow clips instead. */
+  overflow-x: clip;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---- Paper grain ------------------------------------------------------ */
+
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.1;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The bill sheet: slightly lifted stock so it reads as a printed object
+   laid on the ground, with its own grain catching the light. */
+.bill-sheet {
+  background-color: var(--color-panel);
+  position: relative;
+}
+
+.bill-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+
+/* Print misregistration: the fluoro plate sits a hair off the ink plate. */
+.misregistered {
+  text-shadow: 2px 0 0 rgb(255 72 176 / 0.5);
+}
+
+/* ---- Halftone stipple (match meters, accents) ------------------------- */
+
+.halftone {
+  background-image: radial-gradient(
+    currentColor 1.05px,
+    transparent 1.15px
+  );
+  background-size: 5px 5px;
+}
+
+/* ---- Damped instrument needle ---------------------------------------- */
+
+.needle {
+  transition:
+    transform 0.65s cubic-bezier(0.22, 0.9, 0.28, 1.08),
+    left 0.65s cubic-bezier(0.22, 0.9, 0.28, 1.08);
+}
+
+/* Pressed-travel controls: real physical feedback, CD-ROM donation. */
+.press {
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out,
+    background-color 120ms ease-out;
+}
+.press:active:not(:disabled) {
+  transform: translateY(1.5px);
+}
+
+/* ---- Motion ------------------------------------------------------------ */
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 96% 0);
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    clip-path: inset(0 0 -8% 0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.unfold {
+  animation: unfold 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--stagger, 0s);
+}
+
+/* Damped needle sweep for the loading theater: travels the band and
+   settles back, like a meter finding its level. */
+@keyframes needle-sweep {
+  0% {
+    left: 8%;
+  }
+  55% {
+    left: 78%;
+  }
+  100% {
+    left: 30%;
+  }
+}
+
+.needle-sweep {
+  animation: needle-sweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Range slider (dual native inputs, one track) --------------------- */
+
+input[type="range"].range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+input[type="range"].range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  height: 28px;
+  width: 28px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, var(--color-fluoro) 0 3px, transparent 3.5px),
+    var(--color-ground);
+  border: 2px solid var(--color-ink);
+  box-shadow:
+    0 1px 0 0 rgb(0 0 0 / 0.6),
+    0 6px 14px -4px rgb(0 0 0 / 0.7);
+  cursor: grab;
+  transition: border-color 120ms ease-out;
+}
+
+input[type="range"].range-input::-webkit-slider-thumb:hover {
+  border-color: var(--color-fluoro);
+}
+
+input[type="range"].range-input::-moz-range-thumb {
+  pointer-events: auto;
+  height: 26px;
+  width: 26px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, var(--color-fluoro) 0 3px, transparent 3.5px),
+    var(--color-ground);
+  border: 2px solid var(--color-ink);
+  box-shadow:
+    0 1px 0 0 rgb(0 0 0 / 0.6),
+    0 6px 14px -4px rgb(0 0 0 / 0.7);
+  cursor: grab;
+}
+
+input[type="range"].range-input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+input[type="range"].range-input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}

@@ -107,6 +107,7 @@ export interface ScoredCandidate {
   artist: Recommendation["artist"];
   similarityScore: number;
   match: number | null;
+  viaArtist?: string;
   sharedGenres: string[];
 }
 
@@ -122,6 +123,7 @@ export function buildRecommendations(
       similarityScore: c.similarityScore,
       matchType: matchTypeFor(c.similarityScore),
       match: c.match,
+      viaArtist: c.viaArtist,
       sharedGenres: c.sharedGenres,
       rank: i + 1,
     }));

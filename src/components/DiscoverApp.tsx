@@ -6,6 +6,7 @@ import { SeedChip } from "./SeedChip";
 import { ListenerRange } from "./ListenerRange";
 import { DiscoveryButton } from "./DiscoveryButton";
 import { LoadingState } from "./LoadingState";
+import { ShareDiscovery } from "./ShareDiscovery";
 import { RecommendationList } from "./RecommendationList";
 import { EmptyRangeState, ErrorState } from "./States";
 import { LanguagePicker } from "./LanguagePicker";
@@ -17,7 +18,7 @@ import type { DiscoverSourceInfo } from "./source";
 type Phase =
   | { kind: "form" }
   | { kind: "loading"; seedName: string }
-  | { kind: "done"; seed: Artist; recommendations: Recommendation[] }
+  | { kind: "done"; range: { min: number; max: number }; seed: Artist; recommendations: Recommendation[] }
   | {
       kind: "empty";
       seedName: string;
@@ -34,11 +35,12 @@ const BRIDGE_LABEL: Record<string, { en: string; "pt-BR": string }> = {
 };
 
 export function DiscoverApp({
-  source,
+  source: initialSource,
 }: {
   source: DiscoverSourceInfo;
 }) {
   const { locale, t } = useI18n();
+  const [source, setSource] = useState(initialSource);
   const bridgeLabel = BRIDGE_LABEL[source.bridge]?.[locale] ?? source.sizeAttribution;
   const sizeUnit = t.units[source.sizeUnit] ?? source.sizeUnit;
   const attribution = t.attribution[source.bridge] ?? source.sizeAttribution;
@@ -80,6 +82,7 @@ export function DiscoverApp({
 
       const data = (await res.json().catch(() => null)) as
         | {
+            source?: DiscoverSourceInfo;
             seed?: Artist | null;
             recommendations?: Recommendation[];
             empty?: boolean;
@@ -88,20 +91,21 @@ export function DiscoverApp({
           }
         | null;
 
+      if (!res.ok) {
+        setPhase({
+          kind: "error",
+          code: data?.error?.code ?? "SPOTIFY_DOWN",
+          retryAfterSeconds: data?.error?.retryAfterSeconds,
+        });
+        return;
+      }
+
       if (!data || !Array.isArray(data.recommendations)) {
         setPhase({ kind: "error", code: "SPOTIFY_DOWN" });
         return;
       }
 
-      if (!res.ok) {
-        setPhase({
-          kind: "error",
-          code: data.error?.code ?? "SPOTIFY_DOWN",
-          retryAfterSeconds: data.error?.retryAfterSeconds,
-        });
-        return;
-      }
-
+      if (data.source) setSource(data.source);
       if (data.empty || data.recommendations.length === 0) {
         setPhase({
           kind: "empty",
@@ -113,6 +117,7 @@ export function DiscoverApp({
 
       setPhase({
         kind: "done",
+        range: activeRange,
         seed: data.seed ?? seed,
         recommendations: data.recommendations,
       });
@@ -240,7 +245,6 @@ export function DiscoverApp({
           {phase.kind === "loading" && (
             <LoadingState
               seedName={phase.seedName}
-              bridgeLabel={bridgeLabel}
             />
           )}
 
@@ -254,6 +258,13 @@ export function DiscoverApp({
                 bridge={source.bridge}
                 bridgeLabel={bridgeLabel}
               />
+              <ShareDiscovery key={locale + phase.seed.id + JSON.stringify(phase.range)} selection={{
+                version: 1, locale, bridge: source.bridge, range: phase.range,
+                seed: { id: phase.seed.id, name: phase.seed.name, imageUrl: phase.seed.imageUrl },
+                artists: phase.recommendations.map(({ artist, similarityScore }) => ({
+                  id: artist.id, name: artist.name, imageUrl: artist.imageUrl, score: similarityScore,
+                })),
+              }} />
             </>
           )}
 

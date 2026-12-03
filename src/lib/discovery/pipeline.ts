@@ -9,7 +9,7 @@ import {
   deezerService,
   type DeezerArtist,
 } from "@/lib/bridge/deezer";
-import { lastfmService } from "@/lib/bridge/lastfm";
+import { LastfmUnavailable, lastfmService } from "@/lib/bridge/lastfm";
 import {
   getActiveBridge,
   getBridgeSourceInfo,
@@ -45,7 +45,6 @@ import {
  * cross this boundary.
  */
 
-const MAX_CANDIDATES = 60;
 const MAX_GRAPH_EXPANSIONS = 8;
 const MAX_INFO_CALLS = 140;
 const EARLY_EXIT_IN_BAND = 15;
@@ -57,6 +56,7 @@ const DEEZER_GENRE_TARGETS = 10;
 const CROSSMATCH_LIMIT = 12;
 
 export interface BridgeCandidate {
+  viaArtist?: string;
   name: string;
   /** Bridge audience metric: nb_fan (Deezer) or listeners (Last.fm). */
   size: number | null;
@@ -127,12 +127,12 @@ async function crawlSceneGraph(opts: {
   let inBandCount = 0;
   let expansions = 0;
 
-  const addAll = (candidates: BridgeCandidate[]) => {
+  const addAll = (candidates: BridgeCandidate[], viaArtist?: string) => {
     for (const c of candidates) {
       const key = normalizeName(c.name);
       if (!key || key === normalizeName(opts.seedName)) continue;
-      if (byKey.has(key) || byKey.size >= MAX_CANDIDATES) continue;
-      byKey.set(key, c);
+      if (byKey.has(key)) continue;
+      byKey.set(key, { ...c, viaArtist });
       if (c.size !== null && c.size >= range.min && c.size <= range.max) {
         inBandCount++;
       }
@@ -154,7 +154,7 @@ async function crawlSceneGraph(opts: {
     visited.add(normalizeName(next.name));
     expansions++;
     const hop = await opts.expand(next.bridgeId, opts.hopLimit);
-    addAll(hop);
+    addAll(hop, next.name);
     frontierPool.push(...hop);
   }
 
@@ -264,7 +264,29 @@ export async function discoverUndergroundArtists(input: {
     throw new SpotifyError("INVALID_ARTIST", "Seed artist not found");
   }
 
-  const bridge = getActiveBridge();
+  const run = async (bridge: BridgeKind) => {
+    try {
+      return await discoverOnBridge(seedSpotify, input, bridge);
+    } catch (err) {
+      if (err instanceof SpotifyError && err.code === "NO_RESULTS") {
+        err.details = { ...err.details, source: getBridgeSourceInfo(bridge) };
+      }
+      throw err;
+    }
+  };
+  try {
+    return await run(getActiveBridge());
+  } catch (err) {
+    if (!(err instanceof LastfmUnavailable)) throw err;
+    return run("deezer");
+  }
+}
+
+async function discoverOnBridge(
+  seedSpotify: NonNullable<Awaited<ReturnType<typeof spotifyService.getArtist>>>,
+  input: { range: ListenerRange },
+  bridge: BridgeKind,
+): Promise<DiscoveryResult> {
   const source = getBridgeSourceInfo(bridge);
 
   // ---- 2. Seed on the bridge --------------------------------------------
@@ -455,6 +477,7 @@ export async function discoverUndergroundArtists(input: {
       similarityScore: Math.min(100, Math.max(0, score)),
       match: c.match,
       sharedGenres: shared,
+      viaArtist: c.viaArtist,
     };
   });
 

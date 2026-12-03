@@ -41,6 +41,7 @@ export interface Recommendation {
   match: number | null;
   /** Human explanation signals — text is composed client-side per locale. */
   rank: number;
+  viaArtist?: string;
   sharedGenres: string[];
 }
 

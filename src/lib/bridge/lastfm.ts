@@ -31,19 +31,27 @@ export function lastfmEnabled(): boolean {
   return typeof key === "string" && key.length > 3 && !key.startsWith("your_");
 }
 
-function lastfmGet<T>(params: Record<string, string>): Promise<T | null> {
+export class LastfmUnavailable extends Error {}
+
+async function lastfmGet<T extends LastfmErrorPayload>(params: Record<string, string>): Promise<T | null> {
   const key = process.env.LASTFM_API_KEY ?? "";
   const query = new URLSearchParams({
     format: "json",
     api_key: key,
     ...params,
   });
-  return fetch(`${BASE}?${query.toString()}`, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  })
-    .then((res) => (res.ok ? (res.json() as Promise<T>) : null))
-    .catch(() => null);
+  try {
+    const res = await fetch(`${BASE}?${query.toString()}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const data: T = await res.json();
+    if (data.error === 6 || data.error === 7) return null; // Artist not found.
+    if (!res.ok || data.error) throw new LastfmUnavailable();
+    return data;
+  } catch {
+    throw new LastfmUnavailable("Last.fm discovery unavailable");
+  }
 }
 
 interface LastfmErrorPayload {

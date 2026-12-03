@@ -13,6 +13,9 @@ import { joinList } from "./format-words";
  */
 
 export interface ExplainSignals {
+  index?: number;
+  viaArtist?: string;
+  genres?: string[];
   seedName: string;
   artistName: string;
   bridge: "deezer" | "lastfm";
@@ -42,12 +45,6 @@ interface Words {
     sizeLed: (s: ExplainRender, match: string) => string;
     blend: (s: ExplainRender, tags: string, match: string) => string;
   };
-  deezer: {
-    graphLed: (s: ExplainRender, fans: string, note: string) => string;
-    tagsLed: (s: ExplainRender, tags: string, fans: string, note: string) => string;
-    sizeLed: (s: ExplainRender, fans: string) => string;
-    blend: (s: ExplainRender, tags: string, fans: string) => string;
-  };
 }
 
 const WORDS: Record<Locale, Words> = {
@@ -70,16 +67,6 @@ const WORDS: Record<Locale, Words> = {
       blend: (s, tags, matchPhrase) =>
         `${s.seedName} fans will recognize the ${tags} here: ${matchPhrase}, ${s.fansPhrase}, ${s.note}.`,
     },
-    deezer: {
-      graphLed: (s, fans, note) =>
-        `Deezer's related-artist graph files this one next to ${s.seedName} — ${fans}, ${note}.`,
-      tagsLed: (s, tags, fans, note) =>
-        `Shares the ${tags} thread with ${s.seedName} — ${fans} on Deezer, ${note}.`,
-      sizeLed: (s, fans) =>
-        `Only ${fans} on Deezer, yet sitting in ${s.seedName}'s related circle — one for the diggers.`,
-      blend: (s, tags, fans) =>
-        `Same ${tags} territory as ${s.seedName} at a fraction of the audience — ${fans} and counting.`,
-    },
   },
   "pt-BR": {
     and: "e",
@@ -99,16 +86,6 @@ const WORDS: Record<Locale, Words> = {
         `${s.fansPhrase} no Last.fm e ${matchPhrase} com ${s.seedName} — um verdadeiro achado.`,
       blend: (s, tags, matchPhrase) =>
         `Quem curte ${s.seedName} vai reconhecer o ${tags} aqui: ${matchPhrase}, ${s.fansPhrase}, ${s.note}.`,
-    },
-    deezer: {
-      graphLed: (s, fans, note) =>
-        `A Deezer coloca este na lista de relacionados de ${s.seedName} — ${fans}, ${note}.`,
-      tagsLed: (s, tags, fans, note) =>
-        `Divide o mesmo DNA de ${tags} com ${s.seedName} — ${fans} na Deezer, ${note}.`,
-      sizeLed: (s, fans) =>
-        `Apenas ${fans} na Deezer, mas no círculo de relacionados de ${s.seedName} — um para os garimpeiros.`,
-      blend: (s, tags, fans) =>
-        `Mesmo território de ${tags} que ${s.seedName}, com uma fração da plateia — ${fans} e contando.`,
     },
   },
 };
@@ -185,33 +162,24 @@ export function buildExplanation(s: ExplainSignals, locale: Locale = "en"): stri
     }
   }
 
-  const t = words.deezer;
-  const fans = fansPhrase;
-  switch (variant) {
-    case 0:
-      return t.graphLed(withNote, fans, note);
-    case 1:
-      return t.tagsLed(
-        withNote,
-        s.sharedTags.length > 0
-          ? joinList(s.sharedTags.slice(0, 2), words.and)
-          : locale === "pt-BR"
-            ? "mesma cena"
-            : "same scene",
-        fans,
-        note,
-      );
-    case 2:
-      return t.sizeLed(withNote, fans);
-    default:
-      return t.blend(
-        withNote,
-        s.sharedTags.length > 0
-          ? joinList(s.sharedTags.slice(0, 2), words.and)
-          : locale === "pt-BR"
-            ? "mesma cena"
-            : "same scene",
-        fans,
-      );
-  }
+  const pt = locale === "pt-BR";
+  const tags = joinList(s.sharedTags.slice(0, 2), words.and);
+  const genres = joinList((s.genres ?? []).slice(0, 2), words.and);
+  const route = s.viaArtist
+    ? (pt ? `O caminho desde ${s.seedName} passa por ${s.viaArtist}.` : `The trail from ${s.seedName} runs through ${s.viaArtist}.`)
+    : (pt ? `A Deezer relaciona ${s.artistName} diretamente a ${s.seedName}.` : `Deezer lists ${s.artistName} among the artists related to ${s.seedName}.`);
+  const sound = tags
+    ? (pt ? `${s.artistName} e ${s.seedName} têm ${tags} em comum.` : `${s.artistName} and ${s.seedName} share the ${tags} tags.`)
+    : genres
+      ? (pt ? `Os discos de ${s.artistName} aparecem em ${genres}.` : `Albums by ${s.artistName} are filed under ${genres}.`)
+      : "";
+  const audience = s.size === null ? "" : pt
+    ? `Com ${fansPhrase} na Deezer, ${s.artistName} entra na faixa que você escolheu.`
+    : `With ${fansPhrase} on Deezer, ${s.artistName} fits your audience range.`;
+  const layouts = [[sound, route], [audience, sound || route], [route, sound || audience],
+    [sound || route, audience], [audience, route]];
+  const sentences = layouts[(s.index ?? variant) % layouts.length].filter(Boolean);
+  if (!sentences.some(line => line.includes(s.seedName))) sentences.push(route);
+  if (!s.genres && !tags && audience && !sentences.includes(audience)) sentences.push(audience);
+  return sentences.join(" ");
 }

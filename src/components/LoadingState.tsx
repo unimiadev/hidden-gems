@@ -9,15 +9,13 @@ import { useI18n } from "@/lib/i18n/context";
  */
 export function LoadingState({
   seedName,
-  bridgeLabel = "the scene graph",
 }: {
   seedName: string;
-  bridgeLabel?: string;
 }) {
   const { t } = useI18n();
   const steps = [
     t.loadingSteps.scene(seedName),
-    t.loadingSteps.dig(bridgeLabel),
+    t.loadingSteps.dig,
     t.loadingSteps.sizes,
     t.loadingSteps.press,
   ];

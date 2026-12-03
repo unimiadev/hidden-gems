@@ -145,12 +145,13 @@ export async function POST(request: Request): Promise<Response> {
     ) {
       // An empty dig is a valid answer; the UI shows the widening CTA —
       // with the scene's actual size span when the crawl observed one.
-      const source = getBridgeSourceInfo();
       const details = (err.details ?? {}) as {
         poolRange?: { min: number; max: number } | null;
         seedSize?: number | null;
         poolCount?: number;
+        source?: ReturnType<typeof getBridgeSourceInfo>;
       };
+      const source = details.source ?? getBridgeSourceInfo();
       try {
         const seed = await import("@/lib/spotify/service").then((m) =>
           m.spotifyService.getArtist(seedArtistId),

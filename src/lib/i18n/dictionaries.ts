@@ -47,7 +47,7 @@ const en = {
   loadingAria: "Finding hidden gems",
   loadingSteps: {
     scene: (seed: string) => `Reading ${seed}'s scene`,
-    dig: (bridge: string) => `Digging through ${bridge}`,
+    dig: "Following connections between artists",
     sizes: "Checking audience sizes",
     press: "Pressing the top five",
   },
@@ -177,7 +177,7 @@ const ptBR: Dictionary = {
   loadingAria: "Procurando joias escondidas",
   loadingSteps: {
     scene: (seed) => `Lendo a cena de ${seed}`,
-    dig: (bridge) => `Garimpando em ${bridge}`,
+    dig: "Seguindo as conexões entre artistas",
     sizes: "Conferindo o tamanho das plateias",
     press: "Fechando o cartaz com os cinco melhores",
   },

@@ -19,6 +19,7 @@ export interface Artist {
    */
   audienceSize: number | null;
   spotifyUrl: string;
+  deezerId?: string;
 }
 
 export type MatchType =

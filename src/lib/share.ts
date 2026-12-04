@@ -1,7 +1,7 @@
 import type { ListenerRange } from "./types";
 import type { Locale } from "./i18n/locale";
 
-type SharedArtist = { id: string; name: string; imageUrl?: string | null };
+type SharedArtist = { id: string; name: string; deezerId?: string; imageUrl?: string | null };
 
 export function isArtistPhoto(value: unknown): value is string {
   return typeof value === "string" && /^https:\/\/(?:i|mosaic)\.scdn\.co\/[a-zA-Z0-9/_-]{1,512}$/.test(value);
@@ -30,6 +30,7 @@ export function readSelection(token: string): SharedDiscovery | null {
     const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     const artist = (a: SharedArtist) => a && typeof a.id === "string" && /^[a-zA-Z0-9]+$/.test(a.id)
       && typeof a.name === "string" && a.name.length > 0 && a.name.length <= 512
+      && (a.deezerId === undefined || (typeof a.deezerId === "string" && /^\d+$/.test(a.deezerId)))
       && (a.imageUrl == null || isArtistPhoto(a.imageUrl));
     if (value?.version !== 1 || !["en", "pt-BR"].includes(value.locale)
       || !["deezer", "lastfm"].includes(value.bridge) || !artist(value.seed)

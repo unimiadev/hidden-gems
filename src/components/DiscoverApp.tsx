@@ -43,7 +43,6 @@ export function DiscoverApp({
   const [source, setSource] = useState(initialSource);
   const bridgeLabel = BRIDGE_LABEL[source.bridge]?.[locale] ?? source.sizeAttribution;
   const sizeUnit = t.units[source.sizeUnit] ?? source.sizeUnit;
-  const attribution = t.attribution[source.bridge] ?? source.sizeAttribution;
 
   const [seed, setSeed] = useState<Artist | null>(null);
   const [range, setRange] = useState({ min: 10_000, max: 50_000 });
@@ -211,6 +210,7 @@ export function DiscoverApp({
               <h2 className="mb-3 font-display text-base font-bold tracking-tight text-ink">
                 {t.rangeHeading}
               </h2>
+              <p className="mb-3 text-sm text-mute">{locale === "pt-BR" ? "A faixa usa o total de fãs de cada artista na Deezer. Os ouvintes mensais do Spotify podem variar bastante." : "This range uses each artist’s total fan count on Deezer. Spotify monthly listeners can differ substantially."}</p>
               <ListenerRange
                 value={range}
                 onChange={setRange}
@@ -260,9 +260,9 @@ export function DiscoverApp({
               />
               <ShareDiscovery key={locale + phase.seed.id + JSON.stringify(phase.range)} selection={{
                 version: 1, locale, bridge: source.bridge, range: phase.range,
-                seed: { id: phase.seed.id, name: phase.seed.name, imageUrl: phase.seed.imageUrl },
+                seed: { id: phase.seed.id, name: phase.seed.name, deezerId: phase.seed.deezerId, imageUrl: phase.seed.imageUrl },
                 artists: phase.recommendations.map(({ artist, similarityScore }) => ({
-                  id: artist.id, name: artist.name, imageUrl: artist.imageUrl, score: similarityScore,
+                  id: artist.id, name: artist.name, deezerId: artist.deezerId, imageUrl: artist.imageUrl, score: similarityScore,
                 })),
               }} />
             </>
@@ -293,7 +293,7 @@ export function DiscoverApp({
       {/* Colophon */}
       <footer className="mt-16 border-t border-line pt-4 pb-2">
         <p className="font-data text-[11px] leading-relaxed tracking-wide text-mute">
-          {t.colophon(sizeUnit, attribution)}
+          {t.colophon}
         </p>
       </footer>
 

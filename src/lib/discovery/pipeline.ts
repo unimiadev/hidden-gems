@@ -9,7 +9,7 @@ import {
   deezerService,
   type DeezerArtist,
 } from "@/lib/bridge/deezer";
-import { LastfmUnavailable, lastfmService } from "@/lib/bridge/lastfm";
+import { lastfmService } from "@/lib/bridge/lastfm";
 import {
   getActiveBridge,
   getBridgeSourceInfo,
@@ -274,12 +274,7 @@ export async function discoverUndergroundArtists(input: {
       throw err;
     }
   };
-  try {
-    return await run(getActiveBridge());
-  } catch (err) {
-    if (!(err instanceof LastfmUnavailable)) throw err;
-    return run("deezer");
-  }
+  return run(getActiveBridge());
 }
 
 async function discoverOnBridge(
@@ -465,6 +460,7 @@ async function discoverOnBridge(
 
     const artist: Artist = {
       id: spotify.id,
+      deezerId: bridge === "deezer" ? c.bridgeId : undefined,
       name: spotify.name,
       imageUrl: spotify.imageUrl,
       genres: candGenres,
@@ -482,6 +478,7 @@ async function discoverOnBridge(
   });
 
   const seedArtist: Artist = {
+    deezerId: bridge === "deezer" ? seedBridge.bridgeId : undefined,
     ...seedSpotify,
     genres: displayTags(seedGenres),
     audienceSize: seedBridge.size,

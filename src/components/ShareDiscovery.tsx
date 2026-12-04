@@ -121,7 +121,7 @@ export function ShareDiscovery({ selection }: { selection: SharedDiscovery }) {
           </div>
           <div className="flex flex-col justify-center px-3 py-3 sm:px-5">
             <Action icon="instagram" title="Instagram Stories" disabled={!poster} onClick={stories}
-              detail={nativeStories ? (pt ? "Escolha o Instagram para enviar o cartaz." : "Choose Instagram to send the poster.") : (pt ? "Baixe o cartaz para seu story." : "Save the poster for your story.")} />
+              detail={nativeStories ? (pt ? "Escolha Instagram → Stories. Se precisar, toque em Mais." : "Choose Instagram → Stories. Tap More if needed.") : (pt ? "Baixe o cartaz para seu story." : "Save the poster for your story.")} />
             <Action icon="x" title={pt ? "Compartilhar no X" : "Share on X"} disabled={!poster} onClick={shareX}
               detail={nativeX ? (pt ? "Escolha o X para enviar o PNG e o link." : "Choose X to send the PNG and link.") : (pt ? "Abra o post com o link e anexe o PNG baixado." : "Open the post with the link and attach the downloaded PNG.")} />
             {xFallback && <div className="mx-3 mb-2 flex gap-4 text-sm text-fluoro"><button className="underline" onClick={download}>{pt ? "Baixar PNG" : "Save PNG"}</button><a className="underline" href={intent} target="_blank" rel="noopener noreferrer">{pt ? "Abrir no X" : "Open X"}</a></div>}

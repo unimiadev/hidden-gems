@@ -1,5 +1,6 @@
 "use client";
 
+import { ArtistLinks } from "./ArtistLinks";
 import { ArtistAvatar } from "./ArtistAvatar";
 import { formatCompact } from "@/lib/format";
 import { buildExplanation } from "@/lib/discovery/explain";
@@ -82,7 +83,7 @@ export function RecommendationCard({
               <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 font-data text-sm tracking-tight text-ink">
                 {formatCompact(artist.audienceSize ?? 0, locale)}
                 <span className="text-[11px] uppercase tracking-wider text-mute">
-                  {sizeUnit}
+                  {sizeUnit} · {bridge === "deezer" ? "Deezer" : "Last.fm"}
                 </span>
               </p>
               <p className="mt-1 truncate font-data text-[11px] uppercase tracking-wider text-mute">
@@ -128,24 +129,7 @@ export function RecommendationCard({
                 bridgeLabel
               )}
             </p>
-            <a
-              href={artist.spotifyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="press inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-xs font-bold uppercase tracking-wide text-ground hover:bg-fluoro"
-            >
-              {t.listenOnSpotify}
-              <svg viewBox="0 0 14 14" className="size-3" aria-hidden="true">
-                <path
-                  d="M3 11L11 3M5 3h6v6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
+            <ArtistLinks artist={artist} pt={locale === "pt-BR"} />
           </div>
         </div>
       </div>

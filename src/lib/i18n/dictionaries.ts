@@ -120,8 +120,7 @@ const en = {
   } as Record<string, string>,
 
   // Colophon
-  colophon: (unit: string, attribution: string) =>
-    `*Identity, artwork, and links from Spotify. Scene graph and ${unit} from ${attribution} — a different measure than Spotify monthly listeners, so treat bands as room size, not gospel.`,
+  colophon: "Artist profiles, artwork and listening links come from Spotify. Related artists and fan counts come from Deezer.",
 
   // Announcements
   announceLoading: "Searching for underground artists",
@@ -242,8 +241,7 @@ const ptBR: Dictionary = {
   announceEmpty: "Nenhum artista encontrado nessa faixa",
   announceError: "Algo deu errado",
 
-  colophon: (unit, attribution) =>
-    `*Identidade, arte e links do Spotify. Grafo de cena e ${unit} vêm de ${attribution} — não são os ouvintes mensais do Spotify; pense neles como uma noção do porte do artista, não um número exato.`,
+  colophon: "Os perfis e as fotos vêm do Spotify. Os artistas relacionados e o total de fãs vêm da Deezer.",
 };
 
 export const dictionaries: Record<Locale, Dictionary> = {

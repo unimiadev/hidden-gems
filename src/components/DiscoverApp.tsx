@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ArtistSearch } from "./ArtistSearch";
 import { SeedChip } from "./SeedChip";
 import { ListenerRange } from "./ListenerRange";
@@ -25,9 +26,6 @@ type Phase =
       poolRange: { min: number; max: number } | null;
     }
   | { kind: "error"; code: ProblemCode; retryAfterSeconds?: number };
-
-const MIN_RUN_MS = 2100;
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const BRIDGE_LABEL: Record<string, { en: string; "pt-BR": string }> = {
   deezer: { en: "Deezer related artists", "pt-BR": "artistas relacionados da Deezer" },
@@ -67,17 +65,12 @@ export function DiscoverApp({
     abortRef.current = controller;
 
     try {
-      const [res] = await Promise.all([
-        fetch("/api/discover", {
+      const res = await fetch("/api/discover", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ seedArtistId: seed.id, range: activeRange }),
           signal: controller.signal,
-        }),
-        // Hold the stage long enough for the narrated theater to read —
-        // every dig gets the full show.
-        delay(MIN_RUN_MS),
-      ]);
+        });
 
       const data = (await res.json().catch(() => null)) as
         | {
@@ -240,7 +233,7 @@ export function DiscoverApp({
 
         {/* Results column */}
         <div ref={resultsRef} className="min-w-0 scroll-mt-28 min-h-[12rem]">
-          {phase.kind === "form" && <GhostBill rows={3} />}
+          {phase.kind === "form" && <SleevePreview seed={seed} pt={locale === "pt-BR"} />}
 
           {phase.kind === "loading" && (
             <LoadingState
@@ -336,36 +329,15 @@ export function DiscoverApp({
   );
 }
 
-/**
- * Ghost bill — the empty results column previews the printed sheet to
- * come: one dashed sheet outline, hairline rules between ghost entries.
- * Purely decorative: aria-hidden, never interactive.
- */
-function GhostBill({ rows }: { rows: number }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="bill-sheet overflow-hidden rounded-lg border border-dashed border-line opacity-50"
-    >
-      <ol>
-        {Array.from({ length: rows }, (_, i) => (
-          <li
-            key={i}
-            className={`flex items-center gap-4 py-4 pl-1 pr-4 ${
-              i > 0 ? "border-t border-line" : ""
-            }`}
-          >
-            <span className="-ml-1.5 w-16 shrink-0 pl-1.5 text-left font-display text-6xl font-extrabold leading-[0.85] text-faint">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <span className="size-14 rounded-lg border border-dashed border-line" />
-            <span className="flex-1 space-y-2">
-              <span className="block h-3.5 w-1/2 rounded-sm bg-raised" />
-              <span className="block h-2.5 w-1/3 rounded-sm bg-raised" />
-            </span>
-          </li>
-        ))}
-      </ol>
+function SleevePreview({ seed, pt }: { seed: Artist | null; pt: boolean }) {
+  return <section className="record-preview" aria-label={pt ? "Prévia da descoberta" : "Discovery preview"}>
+    <div className="record-disc" aria-hidden="true" />
+    <div className="record-sleeve" key={seed?.id ?? "empty"}>
+      {seed?.imageUrl && <Image src={seed.imageUrl} alt="" fill sizes="(min-width: 1024px) 400px, 72vw" className="object-cover" />}
+      <div className="sleeve-ink">
+        <span className="font-data text-xs">{seed ? (pt ? "Artista de partida" : "Starting artist") : "Hidden Gems*"}</span>
+        <strong>{seed?.name ?? (pt ? "Seu próximo achado" : "Your next discovery")}</strong>
+      </div>
     </div>
-  );
+  </section>;
 }

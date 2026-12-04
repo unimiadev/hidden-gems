@@ -56,7 +56,7 @@ export function RecommendationCard({
       className={`unfold relative z-10 py-5 pr-4 sm:pr-6 ${
         index > 0 ? "border-t border-line" : "pt-6"
       }`}
-      style={{ "--stagger": `${index * 90}ms` } as React.CSSProperties}
+      style={{ "--stagger": `${index * 28}ms` } as React.CSSProperties}
     >
       <div className="flex gap-3 sm:gap-4">
         {/* Folio numeral — full rank readable, first stroke kissing the

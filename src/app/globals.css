@@ -116,19 +116,17 @@ body {
 
 @keyframes unfold {
   from {
-    clip-path: inset(0 0 96% 0);
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(6px);
   }
   to {
-    clip-path: inset(0 0 -8% 0);
     opacity: 1;
     transform: translateY(0);
   }
 }
 
 .unfold {
-  animation: unfold 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: unfold 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--stagger, 0s);
 }
 
@@ -220,3 +218,52 @@ input[type="range"].range-input:focus-visible::-moz-range-thumb {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+.record-preview {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 18rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  overflow: hidden;
+  border-block: 1px solid var(--color-line);
+  background: radial-gradient(ellipse at 70% 50%, #443043, #1b1622 72%);
+}
+.record-disc {
+  position: absolute;
+  width: 67%;
+  aspect-ratio: 1;
+  right: 3%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #161219 0 2%, #c73c89 2.5% 23%, transparent 23.5%), repeating-radial-gradient(circle, #1c181e 0 3px, #38303b 4px, #211c23 5px);
+  box-shadow: 0 12px 25px #100c1280;
+}
+.record-sleeve {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: repeating-linear-gradient(-35deg, #e74a9c 0 13px, #ff85bc 14px 19px);
+  box-shadow: 6px 6px 0 #130f1780;
+}
+.sleeve-ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 8%;
+  background: linear-gradient(transparent 30%, #160c16cc);
+  color: #fff3df;
+}
+.sleeve-ink span { padding: 4px 8px; background: #19131d; }
+.sleeve-ink strong { font-size: clamp(1.6rem, 4vw, 3.8rem); letter-spacing: -.05em; line-height: 1; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .record-sleeve:has(img) { animation: sleeve-in 200ms cubic-bezier(.23,1,.32,1); }
+  .share-dialog[data-pointer="true"][open] { animation: dialog-in 220ms cubic-bezier(.23,1,.32,1); }
+  @keyframes sleeve-in { from { opacity: .7; transform: translateX(-6px); } }
+  @keyframes dialog-in { from { opacity: 0; transform: scale(.98); } }
+}
+@media (prefers-reduced-motion: reduce) { .unfold { animation: none; } }

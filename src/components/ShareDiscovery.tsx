@@ -102,11 +102,11 @@ export function ShareDiscovery({ selection }: { selection: SharedDiscovery }) {
   }
 
   return <div className="mt-5">
-    <button className="rounded-lg border border-line px-4 py-3 font-bold hover:border-fluoro" onClick={() => { setOpen(true); dialog.current?.showModal(); }}>{title}</button>
+    <button className="rounded-lg border border-line px-4 py-3 font-bold hover:border-fluoro" onClick={event => { if (dialog.current) dialog.current.dataset.pointer = String(event.detail > 0); setOpen(true); dialog.current?.showModal(); }}>{title}</button>
     <dialog ref={dialog} aria-labelledby="share-heading"
       onClose={() => { setOpen(false); setPoster(null); setStatus(""); setManual(false); setFailed(false); setXFallback(false); }}
       onClick={e => { if (e.target === dialog.current) dialog.current?.close(); }}
-      className="fixed inset-0 m-auto max-h-[94dvh] w-[min(95vw,45rem)] overflow-auto rounded-2xl border border-line bg-ground p-0 text-ink shadow-2xl backdrop:bg-black/75">
+      className="share-dialog fixed inset-0 m-auto max-h-[94dvh] w-[min(95vw,45rem)] overflow-auto rounded-2xl border border-line bg-ground p-0 text-ink shadow-2xl backdrop:bg-black/75">
       {open && <div>
         <header className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-6">
           <h2 id="share-heading" className="text-xl font-bold tracking-tight">{title}</h2>
